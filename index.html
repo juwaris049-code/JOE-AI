@@ -1,177 +1,246 @@
-
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JUJU-AI Image Editor</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#101018;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:20px;background:#191923;
- border-bottom:1px solid #343442;
- text-align:center;
-}
-header h1{color:#b99aff;margin:0}
-header p{color:#aaa;font-size:13px}
-main{max-width:650px;margin:auto;padding:20px}
-.card{
- background:#1c1c29;padding:18px;
- border:1px solid #353547;
- border-radius:16px;margin-bottom:18px;
-}
-h3{margin-top:0}
-.upload{
- display:block;text-align:center;
- padding:30px 10px;border:2px dashed #8c6bd5;
- border-radius:12px;color:#c7adff;
- cursor:pointer;
-}
-input[type=file]{display:none}
-img{
- width:100%;max-height:430px;
- object-fit:contain;border-radius:12px;
- display:none;margin-top:15px;
-}
-label{display:block;margin:18px 0 8px}
-input[type=range]{width:100%}
-input[type=text]{
- width:100%;padding:14px;
- border-radius:9px;border:1px solid #555;
- background:#101018;color:white;
-}
-button{
- width:100%;padding:14px;margin-top:12px;
- border:0;border-radius:10px;
- background:#8757df;color:white;
- font-size:16px;font-weight:bold;
-}
-button:disabled{opacity:.4}
-.note{font-size:12px;color:#aaa;line-height:1.6}
-footer{text-align:center;color:#777;padding:20px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JUJU-AI Image Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Kustomisasi scrollbar agar rapi */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #171717; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+  </style>
 </head>
-<body>
+<body class="bg-[#212121] text-gray-100 flex flex-col h-screen font-sans antialiased">
 
-<header>
-<h1>JUJU-AI</h1>
-<p>PERSONAL AI IMAGE EDITOR</p>
-</header>
+  <!-- Header & Pengaturan API Key -->
+  <header class="border-b border-gray-800 bg-[#171717] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white">AI</div>
+      <h1 class="font-semibold text-lg tracking-wide">JUJU-AI <span class="text-xs font-normal text-gray-400">Image Generator</span></h1>
+    </div>
 
-<main>
-<div class="card">
-<h3>Upload Foto</h3>
-<label class="upload" for="photo">
-📸<br><br>
-Pilih foto dari galeri HP
-</label>
-<input type="file" id="photo" accept="image/*">
-<img id="preview">
-</div>
+    <div class="flex items-center gap-2 w-full sm:w-auto">
+      <input 
+        type="password" 
+        id="apiKeyInput" 
+        placeholder="Masukkan Gemini API Key..." 
+        class="bg-[#2a2a2a] border border-gray-700 text-sm rounded-lg px-3 py-1.5 text-gray-200 focus:outline-none focus:border-emerald-500 w-full sm:w-64"
+      >
+      <button 
+        onclick="saveApiKey()" 
+        class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition shrink-0">
+        Simpan Key
+      </button>
+    </div>
+  </header>
 
-<div class="card">
-<h3>Pengaturan Gambar</h3>
+  <!-- Area Chat / Riwayat Gambar -->
+  <main id="chatContainer" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 max-w-4xl w-full mx-auto">
+    <!-- Pesan Selamat Datang -->
+    <div class="flex gap-4 items-start">
+      <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center shrink-0 font-bold text-sm">AI</div>
+      <div class="bg-[#2f2f2f] rounded-2xl rounded-tl-none px-4 py-3 text-sm text-gray-200 leading-relaxed max-w-2xl">
+        Halo! Masukkan <strong>Gemini API Key</strong> Anda di bagian atas, lalu ketik deskripsi gambar yang ingin dibuat di kolom bawah. Anda juga bisa memilih rasio ukuran gambar yang diinginkan.
+      </div>
+    </div>
+  </main>
 
-<label>Kecerahan</label>
-<input type="range" id="brightness" min="50" max="150" value="100">
+  <!-- Area Input Prompt -->
+  <footer class="bg-[#212121] border-t border-gray-800 p-4">
+    <div class="max-w-4xl mx-auto">
+      <!-- Opsi Rasio Gambar -->
+      <div class="flex items-center gap-2 mb-2 text-xs text-gray-400">
+        <span>Rasio Gambar:</span>
+        <select id="aspectRatio" class="bg-[#2f2f2f] border border-gray-700 text-gray-200 rounded px-2 py-1 focus:outline-none">
+          <option value="1:1">1:1 (Persegi)</option>
+          <option value="9:16">9:16 (Portrait / Story)</option>
+          <option value="16:9">16:9 (Landscape / YouTube)</option>
+          <option value="3:4">3:4 (Foto Standar)</option>
+        </select>
+      </div>
 
-<label>Kontras</label>
-<input type="range" id="contrast" min="50" max="150" value="100">
+      <!-- Kotak Input -->
+      <form id="promptForm" onsubmit="generateImage(event)" class="relative flex items-end bg-[#2f2f2f] rounded-2xl border border-gray-700 focus-within:border-gray-500 p-2">
+        <textarea 
+          id="promptInput" 
+          rows="1" 
+          placeholder="Deskripsikan gambar yang ingin Anda buat (misal: Kucing memakai kacamata hitam di pantai saat sunset)..." 
+          class="w-full bg-transparent text-gray-100 placeholder-gray-400 text-sm px-3 py-2 focus:outline-none resize-none max-h-32"
+          required
+          onkeydown="handleEnter(event)"
+        ></textarea>
+        <button 
+          type="submit" 
+          id="sendBtn"
+          class="bg-white text-black hover:bg-gray-200 disabled:bg-gray-600 disabled:text-gray-400 rounded-xl p-2 ml-2 transition shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+            <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
+          </svg>
+        </button>
+      </form>
+      <p class="text-[11px] text-center text-gray-500 mt-2">API Key disimpan secara lokal di browser Anda (LocalStorage) dan tidak dikirim ke server mana pun selain Google API.</p>
+    </div>
+  </footer>
 
-<label>Saturasi</label>
-<input type="range" id="saturation" min="0" max="200" value="100">
+  <script>
+    // Muat API key yang tersimpan saat halaman dibuka
+    window.onload = () => {
+      const savedKey = localStorage.getItem('gemini_api_key');
+      if (savedKey) {
+        document.getElementById('apiKeyInput').value = savedKey;
+      }
+    };
 
-<button onclick="resetImage()">Reset Foto</button>
-<button onclick="downloadImage()">Download Hasil Foto</button>
-</div>
+    function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (!key) {
+        alert('Silakan masukkan API Key terlebih dahulu.');
+        return;
+      }
+      localStorage.setItem('gemini_api_key', key);
+      alert('API Key berhasil disimpan di browser!');
+    }
 
-<div class="card">
-<h3>AI Image Editor</h3>
-<p class="note">
-Tuliskan perintah edit foto yang kamu inginkan.
-Contoh: Ganti pakaian model menjadi gamis elegan.
-</p>
-<input type="text" id="prompt"
-placeholder="Tuliskan perintah edit foto...">
-<button onclick="aiInfo()">Mulai Edit dengan AI</button>
-<p class="note">
-Integrasi AI akan ditambahkan pada tahap berikutnya.
-</p>
-</div>
-</main>
+    // Kirim form saat menekan Enter (tanpa Shift)
+    function handleEnter(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('promptForm').dispatchEvent(new Event('submit'));
+      }
+    }
 
-<footer>JUJU-AI © 2026</footer>
+    // Tambahkan pesan pengguna ke layar
+    function appendUserMessage(text) {
+      const chatContainer = document.getElementById('chatContainer');
+      const div = document.createElement('div');
+      div.className = 'flex justify-end';
+      div.innerHTML = `
+        <div class="bg-[#2f2f2f] text-gray-100 rounded-2xl rounded-tr-none px-4 py-3 text-sm max-w-xl leading-relaxed shadow">
+          ${escapeHtml(text)}
+        </div>
+      `;
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
 
-<script>
-const photo=document.getElementById('photo');
-const preview=document.getElementById('preview');
-let original=null;
+    // Tambahkan indikator loading AI
+    function appendLoadingMessage() {
+      const chatContainer = document.getElementById('chatContainer');
+      const id = 'loading-' + Date.now();
+      const div = document.createElement('div');
+      div.id = id;
+      div.className = 'flex gap-4 items-start';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center shrink-0 font-bold text-sm">AI</div>
+        <div class="bg-[#2f2f2f] rounded-2xl rounded-tl-none px-4 py-3 text-sm text-gray-300 flex items-center gap-2">
+          <div class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+          <span>Sedang membuat gambar...</span>
+        </div>
+      `;
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+      return id;
+    }
 
-photo.addEventListener('change',function(){
- const file=this.files[0];
- if(!file)return;
- if(!file.type.startsWith('image/')){
- alert('Pilih file gambar yang benar');
- return;
- }
- const reader=new FileReader();
- reader.onload=function(e){
- original=e.target.result;
- preview.src=original;
- preview.style.display='block';
- resetImage();
- };
- reader.readAsDataURL(file);
-});
+    // Tampilkan hasil gambar atau pesan error
+    function replaceWithResult(loadingId, imageUrl, promptText, errorMsg = null) {
+      const loadingEl = document.getElementById(loadingId);
+      if (!loadingEl) return;
 
-function applyFilter(){
- preview.style.filter=
- `brightness(${brightness.value}%)
- contrast(${contrast.value}%)
- saturate(${saturation.value}%)`;
-}
+      if (errorMsg) {
+        loadingEl.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center shrink-0 font-bold text-sm">!</div>
+          <div class="bg-red-950/60 border border-red-800 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-red-200 max-w-2xl">
+            <strong>Gagal membuat gambar:</strong> ${escapeHtml(errorMsg)}
+          </div>
+        `;
+        return;
+      }
 
-['brightness','contrast','saturation'].forEach(id=>{
- document.getElementById(id).addEventListener('input',applyFilter);
-});
+      loadingEl.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center shrink-0 font-bold text-sm">AI</div>
+        <div class="bg-[#2f2f2f] rounded-2xl rounded-tl-none p-3 max-w-md shadow-lg space-y-3">
+          <img src="${imageUrl}" alt="Hasil AI" class="rounded-xl w-full h-auto object-cover border border-gray-700" />
+          <div class="flex justify-between items-center pt-1">
+            <span class="text-xs text-gray-400 truncate max-w-[200px]">${escapeHtml(promptText)}</span>
+            <a href="${imageUrl}" download="juju-ai-${Date.now()}.png" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">
+              Unduh Gambar
+            </a>
+          </div>
+        </div>
+      `;
+      const chatContainer = document.getElementById('chatContainer');
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
 
-function resetImage(){
- brightness.value=100;
- contrast.value=100;
- saturation.value=100;
- applyFilter();
-}
+    // Fungsi utama memanggil Gemini / Imagen API
+    async function generateImage(e) {
+      e.preventDefault();
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
+      const promptInput = document.getElementById('promptInput');
+      const promptText = promptInput.value.trim();
+      const aspectRatio = document.getElementById('aspectRatio').value;
+      const sendBtn = document.getElementById('sendBtn');
 
-function downloadImage(){
- if(!original){
- alert('Silakan upload foto dahulu');
- return;
- }
- const img=new Image();
- img.onload=function(){
- const canvas=document.createElement('canvas');
- canvas.width=img.naturalWidth;
- canvas.height=img.naturalHeight;
- const ctx=canvas.getContext('2d');
- ctx.filter=`brightness(${brightness.value}%)
- contrast(${contrast.value}%)
- saturate(${saturation.value}%)`;
- ctx.drawImage(img,0,0);
- const link=document.createElement('a');
- link.download='JUJU-AI-Hasil.png';
- link.href=canvas.toDataURL('image/png');
- link.click();
- };
- img.src=original;
-}
+      if (!apiKey) {
+        alert('Harap masukkan Gemini API Key di bagian atas terlebih dahulu!');
+        return;
+      }
+      if (!promptText) return;
 
-function aiInfo(){
- alert('Fitur AI sungguhan akan kita hubungkan pada tahap berikutnya.');
-}
-</script>
+      // Tampilkan pesan user & bersihkan input
+      appendUserMessage(promptText);
+      promptInput.value = '';
+      sendBtn.disabled = true;
+
+      const loadingId = appendLoadingMessage();
+
+      try {
+        // Menggunakan endpoint Imagen 3 di Gemini API
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            instances: [{ prompt: promptText }],
+            parameters: {
+              sampleCount: 1,
+              aspectRatio: aspectRatio
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error?.message || 'Terjadi kesalahan pada API Google.');
+        }
+
+        const base64Image = data.predictions?.[0]?.bytesBase64Encoded;
+        if (!base64Image) {
+          throw new Error('Gambar tidak dikembalikan oleh server. Pastikan akun API Anda memiliki akses ke model Imagen 3.');
+        }
+
+        const imageUrl = `data:image/png;base64,${base64Image}`;
+        replaceWithResult(loadingId, imageUrl, promptText);
+
+      } catch (err) {
+        replaceWithResult(loadingId, null, promptText, err.message);
+      } finally {
+        sendBtn.disabled = false;
+        promptInput.focus();
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
 </body>
 </html>
