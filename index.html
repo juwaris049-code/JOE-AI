@@ -1,1 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>JOE-AI | Personal Image Editor</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark">J</div>
+      <div>
+        <p class="eyebrow">PERSONAL IMAGE STUDIO</p>
+        <h1>JOE-AI <span>Image Editor</span></h1>
+      </div>
+      <span class="status"><i></i> AI Studio</span>
+    </header>
 
+    <section class="intro">
+      <p class="eyebrow">KREASIKAN GAMBAR ANDA</p>
+      <h2>Ubah ide menjadi gambar.</h2>
+      <p>Unggah foto, tuliskan perubahan yang diinginkan, lalu biarkan AI membantu mengeditnya.</p>
+    </section>
+
+    <section class="editor">
+      <form id="editForm">
+        <label class="field-label" for="imageInput">1. Pilih gambar</label>
+        <label class="upload-box" id="uploadBox" for="imageInput">
+          <input id="imageInput" name="image" type="file" accept="image/png,image/jpeg,image/webp" required>
+          <span class="upload-icon">＋</span>
+          <strong id="uploadTitle">Klik untuk memilih gambar</strong>
+          <small id="uploadHint">JPG, PNG, atau WEBP · Maksimal 10 MB</small>
+          <img id="preview" alt="Pratinjau gambar yang diunggah" hidden>
+        </label>
+
+        <label class="field-label" for="prompt">2. Tulis instruksi edit</label>
+        <textarea id="prompt" name="prompt" maxlength="2000" required
+          placeholder="Contoh: Ubah latar menjadi butik pakaian wanita yang mewah dan terang. Pertahankan bentuk, warna, motif, dan detail pakaian asli."></textarea>
+        <div class="counter"><span id="charCount">0</span>/2000 karakter</div>
+
+        <button id="submitButton" type="submit">
+          <span id="buttonText">✨ Edit gambar dengan AI</span>
+          <span id="spinner" class="spinner" hidden></span>
+        </button>
+      </form>
+
+      <section class="result" id="resultSection" hidden>
+        <div class="result-heading">
+          <div>
+            <p class="eyebrow">HASIL EDIT</p>
+            <h3>Gambar Anda sudah diproses</h3>
+          </div>
+          <a id="downloadButton" class="download" download="joe-ai-hasil.png">Unduh gambar ↓</a>
+        </div>
+        <img id="resultImage" alt="Hasil edit gambar dari JOE-AI">
+      </section>
+
+      <p id="message" class="message" role="status"></p>
+    </section>
+
+    <footer>JOE-AI Personal Image Editor · API key Anda tetap disimpan di server.</footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
