@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUJU-AI Image Editor</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101018;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;background:#191923;
+ border-bottom:1px solid #343442;
+ text-align:center;
+}
+header h1{color:#b99aff;margin:0}
+header p{color:#aaa;font-size:13px}
+main{max-width:650px;margin:auto;padding:20px}
+.card{
+ background:#1c1c29;padding:18px;
+ border:1px solid #353547;
+ border-radius:16px;margin-bottom:18px;
+}
+h3{margin-top:0}
+.upload{
+ display:block;text-align:center;
+ padding:30px 10px;border:2px dashed #8c6bd5;
+ border-radius:12px;color:#c7adff;
+ cursor:pointer;
+}
+input[type=file]{display:none}
+img{
+ width:100%;max-height:430px;
+ object-fit:contain;border-radius:12px;
+ display:none;margin-top:15px;
+}
+label{display:block;margin:18px 0 8px}
+input[type=range]{width:100%}
+input[type=text]{
+ width:100%;padding:14px;
+ border-radius:9px;border:1px solid #555;
+ background:#101018;color:white;
+}
+button{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:10px;
+ background:#8757df;color:white;
+ font-size:16px;font-weight:bold;
+}
+button:disabled{opacity:.4}
+.note{font-size:12px;color:#aaa;line-height:1.6}
+footer{text-align:center;color:#777;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>JUJU-AI</h1>
+<p>PERSONAL AI IMAGE EDITOR</p>
+</header>
+
+<main>
+<div class="card">
+<h3>Upload Foto</h3>
+<label class="upload" for="photo">
+📸<br><br>
+Pilih foto dari galeri HP
+</label>
+<input type="file" id="photo" accept="image/*">
+<img id="preview">
+</div>
+
+<div class="card">
+<h3>Pengaturan Gambar</h3>
+
+<label>Kecerahan</label>
+<input type="range" id="brightness" min="50" max="150" value="100">
+
+<label>Kontras</label>
+<input type="range" id="contrast" min="50" max="150" value="100">
+
+<label>Saturasi</label>
+<input type="range" id="saturation" min="0" max="200" value="100">
+
+<button onclick="resetImage()">Reset Foto</button>
+<button onclick="downloadImage()">Download Hasil Foto</button>
+</div>
+
+<div class="card">
+<h3>AI Image Editor</h3>
+<p class="note">
+Tuliskan perintah edit foto yang kamu inginkan.
+Contoh: Ganti pakaian model menjadi gamis elegan.
+</p>
+<input type="text" id="prompt"
+placeholder="Tuliskan perintah edit foto...">
+<button onclick="aiInfo()">Mulai Edit dengan AI</button>
+<p class="note">
+Integrasi AI akan ditambahkan pada tahap berikutnya.
+</p>
+</div>
+</main>
+
+<footer>JUJU-AI © 2026</footer>
+
+<script>
+const photo=document.getElementById('photo');
+const preview=document.getElementById('preview');
+let original=null;
+
+photo.addEventListener('change',function(){
+ const file=this.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){
+ alert('Pilih file gambar yang benar');
+ return;
+ }
+ const reader=new FileReader();
+ reader.onload=function(e){
+ original=e.target.result;
+ preview.src=original;
+ preview.style.display='block';
+ resetImage();
+ };
+ reader.readAsDataURL(file);
+});
+
+function applyFilter(){
+ preview.style.filter=
+ `brightness(${brightness.value}%)
+ contrast(${contrast.value}%)
+ saturate(${saturation.value}%)`;
+}
+
+['brightness','contrast','saturation'].forEach(id=>{
+ document.getElementById(id).addEventListener('input',applyFilter);
+});
+
+function resetImage(){
+ brightness.value=100;
+ contrast.value=100;
+ saturation.value=100;
+ applyFilter();
+}
+
+function downloadImage(){
+ if(!original){
+ alert('Silakan upload foto dahulu');
+ return;
+ }
+ const img=new Image();
+ img.onload=function(){
+ const canvas=document.createElement('canvas');
+ canvas.width=img.naturalWidth;
+ canvas.height=img.naturalHeight;
+ const ctx=canvas.getContext('2d');
+ ctx.filter=`brightness(${brightness.value}%)
+ contrast(${contrast.value}%)
+ saturate(${saturation.value}%)`;
+ ctx.drawImage(img,0,0);
+ const link=document.createElement('a');
+ link.download='JUJU-AI-Hasil.png';
+ link.href=canvas.toDataURL('image/png');
+ link.click();
+ };
+ img.src=original;
+}
+
+function aiInfo(){
+ alert('Fitur AI sungguhan akan kita hubungkan pada tahap berikutnya.');
+}
+</script>
+</body>
+</html>
